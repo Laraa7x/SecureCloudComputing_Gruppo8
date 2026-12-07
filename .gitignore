@@ -1,0 +1,19 @@
+
+# Environment variables
+.env
+.env.*
+
+# Allow the example environment file
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.vscode/
+
+# Database backups
+*.sql.backup
+*.dump

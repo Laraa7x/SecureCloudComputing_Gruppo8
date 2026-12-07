@@ -1,0 +1,57 @@
+
+services:
+  database:
+    image: postgres:16
+    container_name: glucose_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: glucose_db
+      POSTGRES_USER: glucose_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    networks:
+      - glucose_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glucose_user -d glucose_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: glucose_pgadmin
+    restart: unless-stopped
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+
+    ports:
+      - "5050:80"
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    networks:
+      - glucose_network
+
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  glucose_network:
+    driver: bridge
